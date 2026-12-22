@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   HISTORY_LIMIT,
   MERGE_MS,
+  beforeGesture,
   checkpoint,
   emptyHistory,
   redo,
@@ -61,5 +62,20 @@ describe('history', () => {
   it('collects ids from the past, the future, and the present', () => {
     const history = { ...emptyHistory(), past: [[{ id: 'p' }]], future: [[{ id: 'f' }]] }
     expect(referencedIds(history, [{ id: 'n' }])).toEqual(new Set(['p', 'f', 'n']))
+  })
+})
+
+describe('beforeGesture', () => {
+  it('restores the stacking of the moved item and keeps every other change', () => {
+    const items = [
+      { id: 'a', zIndex: 9, x: 0.2, aspectRatio: 1.5 },
+      { id: 'b', zIndex: 2 },
+      { id: 'dropped', zIndex: 10 },
+    ]
+    expect(beforeGesture(items, { id: 'a', zIndex: 1 })).toEqual([
+      { id: 'a', zIndex: 1, x: 0.2, aspectRatio: 1.5 },
+      { id: 'b', zIndex: 2 },
+      { id: 'dropped', zIndex: 10 },
+    ])
   })
 })

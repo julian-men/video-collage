@@ -56,3 +56,14 @@ export function referencedIds(history, items) {
   }
   return ids
 }
+
+/**
+ * The items to return to when a finished drag or resize is undone. `start` is
+ * the item's id and stacking position when the gesture began; pressing a tile
+ * raises it before it moves. Anything else that changed meanwhile is kept.
+ */
+export function beforeGesture(items, start) {
+  return items.map((item) =>
+    item.id === start.id ? { ...item, zIndex: start.zIndex } : item,
+  )
+}

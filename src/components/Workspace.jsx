@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { getTileRect } from '../utils/tileLayout.js'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MediaTile from './MediaTile.jsx'
 
 function useElementSize(ref) {
@@ -20,23 +19,41 @@ function useElementSize(ref) {
   return size
 }
 
+// Functions that never change but always call the latest handlers, so memoized
+// tiles don't re-render with their parent.
+function createStableActions(handlers) {
+  let latest = handlers
+  const actions = Object.fromEntries(
+    Object.keys(handlers).map((name) => [name, (...args) => latest[name](...args)]),
+  )
+  return {
+    actions,
+    update: (next) => {
+      latest = next
+    },
+  }
+}
+
+function useStableActions(handlers) {
+  const [stable] = useState(() => createStableActions(handlers))
+  useLayoutEffect(() => {
+    stable.update(handlers)
+  })
+  return stable.actions
+}
+
 function Workspace({
   items,
   selectedId,
   onSelectItem,
   showPlaceholder,
   background,
-  onItemAspectRatio,
-  onItemGestureStart,
-  onItemMove,
-  onItemResize,
-  onItemBringToFront,
-  onItemRemove,
-  onItemLoadError,
+  tileActions,
   onDropFiles,
 }) {
   const ref = useRef(null)
   const size = useElementSize(ref)
+  const actions = useStableActions(tileActions)
   const [isDropTarget, setIsDropTarget] = useState(false)
 
   function carriesFiles(event) {
@@ -89,16 +106,10 @@ function Workspace({
           <MediaTile
             key={item.id}
             item={item}
-            rect={getTileRect(item, size)}
+            workspaceWidth={size.width}
+            workspaceHeight={size.height}
             isSelected={item.id === selectedId}
-            onSelect={onSelectItem}
-            onAspectRatio={onItemAspectRatio}
-            onGestureStart={onItemGestureStart}
-            onMove={onItemMove}
-            onResize={onItemResize}
-            onBringToFront={onItemBringToFront}
-            onRemove={onItemRemove}
-            onLoadError={onItemLoadError}
+            actions={actions}
           />
         ))}
     </main>

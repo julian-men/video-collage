@@ -518,13 +518,17 @@ function App() {
         onSelectItem={setSelectedId}
         showPlaceholder={items.length === 0}
         background={background}
-        onItemAspectRatio={media.setAspectRatio}
-        onItemGestureStart={media.beginGesture}
-        onItemMove={media.move}
-        onItemResize={media.resize}
-        onItemBringToFront={media.bringToFront}
-        onItemRemove={handleRemove}
-        onItemLoadError={handleItemLoadError}
+        tileActions={{
+          select: setSelectedId,
+          setAspectRatio: media.setAspectRatio,
+          beginGesture: media.beginGesture,
+          move: media.move,
+          resize: media.resize,
+          nudgeSize: media.nudgeSize,
+          bringToFront: media.bringToFront,
+          remove: handleRemove,
+          reportLoadError: handleItemLoadError,
+        }}
         onDropFiles={handleDropFiles}
       />
       {presentation.isPresenting ? (

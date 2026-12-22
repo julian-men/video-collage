@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  beforeGesture,
   checkpoint,
   emptyHistory,
   redo as redoStep,
@@ -49,8 +50,8 @@ function useMediaItems({ onLoadFailed }) {
   // Cancel functions for in-flight load checks, keyed by item id.
   const probes = useRef(new Map())
   const onLoadFailedRef = useRef(onLoadFailed)
-  // Items as they were when the current drag or resize began; recorded as an
-  // undo step on the gesture's first change, so a plain click adds none.
+  // Id and stacking position of the tile being dragged or resized. Used to
+  // record one undo step when the gesture ends; a plain click adds none.
   const gestureStart = useRef(null)
 
   useEffect(() => {
@@ -114,8 +115,8 @@ function useMediaItems({ onLoadFailed }) {
     })
   }
 
-  function updateFromGesture(id, patch) {
-    const before = gestureStart.current
+  function finishGesture(id, patch) {
+    const start = gestureStart.current
     gestureStart.current = null
     const now = performance.now()
     setState((current) => {
@@ -123,7 +124,12 @@ function useMediaItems({ onLoadFailed }) {
       if (next === current.items) return current
       return {
         items: next,
-        history: before ? checkpoint(current.history, before, null, now) : current.history,
+        history: checkpoint(
+          current.history,
+          start?.id === id ? beforeGesture(current.items, start) : current.items,
+          null,
+          now,
+        ),
       }
     })
   }
@@ -250,11 +256,16 @@ function useMediaItems({ onLoadFailed }) {
     bringToFront,
     setAspectRatio: (id, aspectRatio) => patchEverywhere(id, { aspectRatio }),
     // Called when a drag or resize starts, so the whole gesture is one step.
-    beginGesture: () => {
-      gestureStart.current = items
+    beginGesture: (id) => {
+      const item = items.find((candidate) => candidate.id === id)
+      gestureStart.current = item ? { id, zIndex: item.zIndex } : null
     },
-    move: (id, x, y) => updateFromGesture(id, { x, y }),
-    resize: (id, width, x, y) => updateFromGesture(id, { width, x, y }),
+    // Called once, when the gesture ends.
+    move: (id, x, y) => finishGesture(id, { x, y }),
+    resize: (id, width, x, y) => finishGesture(id, { width, x, y }),
+    // Keyboard resizing: a burst of key presses is one undo step.
+    nudgeSize: (id, width, x, y) =>
+      commit((current) => patchItem(current, id, { width, x, y }), `size:${id}`),
     randomize: () =>
       commit((current) => current.map((item) => ({ ...item, ...randomLayout() }))),
     setStyle,

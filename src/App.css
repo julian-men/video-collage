@@ -239,8 +239,14 @@
 }
 
 .media-tile:hover .media-tile__resize,
-.media-tile--resizing .media-tile__resize {
+.media-tile--resizing .media-tile__resize,
+.media-tile__resize:focus-visible {
   opacity: 1;
+}
+
+.media-tile__resize:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-gel), var(--focus-ring);
 }
 
 .media-tile__resize:hover {
