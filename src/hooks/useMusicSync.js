@@ -26,7 +26,7 @@ const MIN_DELAY_MS = 4
  * re-read audio.currentTime. At most one timeout is pending, and only while
  * the audio plays.
  */
-function useMusicSync(soundtrack, { enabled, totalCount, repeat }) {
+function useMusicSync(soundtrack, { enabled, totalCount, repeat, repeatStyle }) {
   // A number of beats, or 'auto' to spread every item across the song.
   const [beatsSetting, setBeatsPerReveal] = useState(1)
   const [step, setStep] = useState(0)
@@ -79,7 +79,9 @@ function useMusicSync(soundtrack, { enabled, totalCount, repeat }) {
   }, [isActive, anchor, bpm, beatsPerReveal, audioRef, track])
 
   const visibleCount =
-    isActive && isArmed ? visibleCountForStep(step, totalCount, repeat) : 0
+    isActive && isArmed
+      ? visibleCountForStep(step, totalCount, repeat, repeatStyle)
+      : 0
 
   function start() {
     if (!track) return

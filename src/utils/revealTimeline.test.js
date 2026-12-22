@@ -50,6 +50,20 @@ describe('revealCountAt', () => {
     ])
   })
 
+  it('uses the clear-and-restart style for music sync and full export', () => {
+    const timeline = {
+      kind: 'beats',
+      anchor: 0,
+      bpm: 60,
+      beatsPerReveal: 1,
+      repeat: true,
+      repeatStyle: 'clear',
+    }
+    expect([0, 1, 2, 3, 4].map((time) => revealCountAt(timeline, time, 3))).toEqual([
+      1, 2, 3, 0, 1,
+    ])
+  })
+
   it('seeking and soundtrack looping derive directly from the audio time', () => {
     const timeline = { kind: 'beats', anchor: 0.5, bpm: 120, beatsPerReveal: 1, repeat: true }
     expect(revealCountAt(timeline, 2.6, 3)).toBe(2)

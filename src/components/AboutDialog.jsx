@@ -43,7 +43,7 @@ function AboutDialog({ onClose }) {
           <li>Upload or drop videos and images, plus an optional background image.</li>
           <li>Arrange, resize, rotate, and style items, or randomize the whole layout. Undo any change.</li>
           <li>Reveal items in the order you choose, on a timer or in sync with a soundtrack (MP3, WAV, M4A/AAC, or OGG).</li>
-          <li>Repeat reveals forward and backward without hiding every item.</li>
+          <li>Repeat reveals in reverse, or clear the collage and start again.</li>
           <li>Present the collage fullscreen with keyboard controls.</li>
           <li>Save a PNG still, or export MP4 or WebM in several frame shapes.</li>
           <li>Your collage is saved in this browser and comes back when you reopen the page.</li>

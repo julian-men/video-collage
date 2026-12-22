@@ -15,7 +15,12 @@ export function revealCountAt(timeline, time, total) {
   if (total <= 0) return 0
   if (timeline.kind === 'beats') {
     const step = revealStepAt(time, timeline.anchor, timeline.bpm, timeline.beatsPerReveal)
-    return visibleCountForStep(step, total, timeline.repeat === true)
+    return visibleCountForStep(
+      step,
+      total,
+      timeline.repeat === true,
+      timeline.repeatStyle,
+    )
   }
   return Math.min(total, 1 + Math.floor(time / timeline.intervalSeconds + EPSILON))
 }

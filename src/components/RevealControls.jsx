@@ -1,5 +1,5 @@
 import { REVEAL_INTERVAL_OPTIONS } from '../hooks/useRevealMode.js'
-import { BEATS_PER_REVEAL_OPTIONS } from '../utils/beatSync.js'
+import { BEATS_PER_REVEAL_OPTIONS, REPEAT_STYLES } from '../utils/beatSync.js'
 
 function RevealControls({ reveal, sync, syncEnabled, visibleCount, onToggleSync }) {
   const { enabled, repeat, intervalSeconds, totalCount, isRunning, isComplete } =
@@ -93,6 +93,22 @@ function RevealControls({ reveal, sync, syncEnabled, visibleCount, onToggleSync 
             />
             <span>Repeat reveal</span>
           </label>
+
+          {repeat && (
+            <label className="reveal-controls__interval">
+              <span>Repeat style</span>
+              <select
+                value={reveal.repeatStyle}
+                onChange={(event) => reveal.setRepeatStyle(event.target.value)}
+              >
+                {Object.entries(REPEAT_STYLES).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           {synced ? (
             <div className="reveal-controls__buttons">

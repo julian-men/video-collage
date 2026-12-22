@@ -28,7 +28,7 @@ import {
   validateBackgroundFile,
 } from './utils/mediaFiles.js'
 import { isSoundtrackFile } from './utils/audioFiles.js'
-import { BEATS_PER_REVEAL_OPTIONS } from './utils/beatSync.js'
+import { BEATS_PER_REVEAL_OPTIONS, REPEAT_STYLES } from './utils/beatSync.js'
 import { toRecord } from './utils/projectRecord.js'
 import { revealCountAfterChange } from './utils/revealAfterChange.js'
 import { itemsShownBefore, revealedItems } from './utils/revealTimeline.js'
@@ -109,6 +109,7 @@ function App() {
     enabled: syncEnabled && reveal.enabled,
     totalCount: items.length,
     repeat: reveal.repeat,
+    repeatStyle: reveal.repeatStyle,
   })
   const visibleCount = sync.isActive ? sync.visibleCount : reveal.visibleCount
   const visibleItems = revealedItems(items, visibleCount)
@@ -140,6 +141,7 @@ function App() {
         bpm: sync.bpm,
         beatsPerReveal: sync.beatsPerReveal,
         repeat: isFullExport && reveal.repeat,
+        repeatStyle: reveal.repeatStyle,
       }
     : null
   const fullExportCoverage = isFullExport
@@ -162,6 +164,7 @@ function App() {
           revealEnabled: reveal.enabled,
           revealIntervalSeconds: reveal.intervalSeconds,
           revealRepeat: reveal.repeat,
+          revealRepeatStyle: reveal.repeatStyle,
           beatsPerReveal: sync.beatsSetting,
           loop,
         },
@@ -180,6 +183,7 @@ function App() {
       reveal.enabled,
       reveal.intervalSeconds,
       reveal.repeat,
+      reveal.repeatStyle,
       sync.beatsSetting,
       loop,
     ],
@@ -214,6 +218,9 @@ function App() {
       reveal.setIntervalSeconds(settings.revealIntervalSeconds)
     }
     if (typeof settings.revealRepeat === 'boolean') reveal.setRepeat(settings.revealRepeat)
+    if (settings.revealRepeatStyle in REPEAT_STYLES) {
+      reveal.setRepeatStyle(settings.revealRepeatStyle)
+    }
     if (
       settings.beatsPerReveal === 'auto' ||
       BEATS_PER_REVEAL_OPTIONS.includes(settings.beatsPerReveal)

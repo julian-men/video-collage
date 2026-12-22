@@ -15,11 +15,12 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   const [step, setStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [repeat, setRepeat] = useState(false)
+  const [repeatStyle, setRepeatStyle] = useState('reverse')
   // Bumped on manual reveals so the running timer restarts its full interval.
   const [timerKey, setTimerKey] = useState(0)
 
   const visibleCount = enabled
-    ? visibleCountForStep(step, totalCount, repeat)
+    ? visibleCountForStep(step, totalCount, repeat, repeatStyle)
     : totalCount
   const isComplete = visibleCount >= totalCount
   const isRunning =
@@ -77,9 +78,20 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
     // Keep the current count when leaving a reverse pass, then reveal forward
     // from there until everything is visible.
     if (!next && repeat) {
-      setStep((current) => visibleCountForStep(current, totalCount, true))
+      setStep((current) =>
+        visibleCountForStep(current, totalCount, true, repeatStyle),
+      )
     }
     setRepeat(next)
+  }
+
+  function setRepeatStyleEnabled(next) {
+    if (next !== 'reverse' && next !== 'clear') return
+    setStep((current) => {
+      const shown = visibleCountForStep(current, totalCount, repeat, repeatStyle)
+      return stepForVisibleCount(shown, totalCount)
+    })
+    setRepeatStyle(next)
   }
 
   function reset() {
@@ -104,7 +116,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   function setVisibleCount(count, nextTotal = totalCount) {
     if (!enabled) return
     setStep((current) => {
-      const direction = repeat
+      const direction = repeat && repeatStyle === 'reverse'
         ? repeatDirectionForStep(current, totalCount)
         : 'forward'
       return stepForVisibleCount(Math.max(0, count), nextTotal, direction)
@@ -114,6 +126,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   return {
     enabled,
     repeat,
+    repeatStyle,
     intervalSeconds,
     visibleCount,
     totalCount,
@@ -121,6 +134,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
     isComplete,
     setEnabled: setRevealEnabled,
     setRepeat: setRepeatEnabled,
+    setRepeatStyle: setRepeatStyleEnabled,
     setIntervalSeconds,
     start,
     pause,

@@ -51,6 +51,14 @@ describe('visibleCountForStep', () => {
     ).toEqual([1, 2, 3, 3, 2, 1, 1, 2, 3])
   })
 
+  it('can clear the collage for one step before restarting', () => {
+    expect(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((step) =>
+        visibleCountForStep(step, 3, true, 'clear'),
+      ),
+    ).toEqual([1, 2, 3, 0, 1, 2, 3, 0])
+  })
+
   it('handles zero, one, two, and larger item counts', () => {
     expect([0, 1, 2, 20].map((step) => visibleCountForStep(step, 0, true))).toEqual([
       0, 0, 0, 0,

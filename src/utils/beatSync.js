@@ -1,6 +1,10 @@
 export const BEATS_PER_REVEAL_OPTIONS = [1, 2, 4]
 export const MIN_BPM = 30
 export const MAX_BPM = 300
+export const REPEAT_STYLES = {
+  reverse: 'Forward & reverse',
+  clear: 'Clear & restart',
+}
 
 const EPSILON = 1e-6
 
@@ -32,9 +36,13 @@ export function revealStepAt(time, anchor, bpm, beatsPerReveal) {
 // Without repeat the count stops at `total`. With repeat each cycle travels
 // forward and back, holding both ends for one step:
 // 1 → … → total → total → … → 1 → 1 → …
-export function visibleCountForStep(step, total, repeat) {
+export function visibleCountForStep(step, total, repeat, repeatStyle = 'reverse') {
   if (step <= 0 || total === 0) return 0
   if (!repeat) return Math.min(step, total)
+  if (repeatStyle === 'clear') {
+    const position = (step - 1) % (total + 1)
+    return position === total ? 0 : position + 1
+  }
   const position = (step - 1) % (total * 2)
   return position < total ? position + 1 : total * 2 - position
 }
