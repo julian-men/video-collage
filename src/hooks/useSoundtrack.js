@@ -43,14 +43,14 @@ function mixToMono(buffer) {
 /**
  * One soundtrack, played through a single detached <audio> element (never a
  * collage tile). Decoding and tempo analysis happen in the browser; analysis
- * runs in a worker so the interface stays responsive.
+ * runs in a worker so the interface stays responsive. The playback position
+ * isn't state here: read it from `audioRef`, as PlaybackPosition does.
  */
 function useSoundtrack(onProblem) {
   const [track, setTrack] = useState(null)
   const [pendingName, setPendingName] = useState(null)
   const [analysis, setAnalysis] = useState(IDLE_ANALYSIS)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [bpmInput, setBpmInput] = useState('')
   const [offsetInput, setOffsetInput] = useState('0')
@@ -97,20 +97,8 @@ function useSoundtrack(onProblem) {
     audio.preload = 'auto'
     const controller = new AbortController()
     const options = { signal: controller.signal }
-    const syncTime = () => setCurrentTime(audio.currentTime)
     audio.addEventListener('play', () => setIsPlaying(true), options)
-    audio.addEventListener(
-      'pause',
-      () => {
-        setIsPlaying(false)
-        syncTime()
-      },
-      options,
-    )
-    audio.addEventListener('ended', syncTime, options)
-    audio.addEventListener('timeupdate', syncTime, options)
-    audio.addEventListener('seeking', syncTime, options)
-    audio.addEventListener('emptied', syncTime, options)
+    audio.addEventListener('pause', () => setIsPlaying(false), options)
     audio.addEventListener(
       'durationchange',
       () => {
@@ -249,7 +237,6 @@ function useSoundtrack(onProblem) {
     audio.src = next.url
     setTrack(next)
     setIsPlaying(false)
-    setCurrentTime(0)
     setDuration(buffer?.duration ?? 0)
     setBpmInput('')
     setOffsetInput('0')
@@ -275,7 +262,6 @@ function useSoundtrack(onProblem) {
     setPendingName(null)
     setAnalysis(IDLE_ANALYSIS)
     setIsPlaying(false)
-    setCurrentTime(0)
     setDuration(0)
     setBpmInput('')
     setOffsetInput('0')
@@ -295,9 +281,7 @@ function useSoundtrack(onProblem) {
     const audio = audioRef.current
     if (!audio || !trackRef.current) return
     const limit = duration || (Number.isFinite(audio.duration) ? audio.duration : 0)
-    const target = Math.min(Math.max(0, seconds), limit)
-    audio.currentTime = target
-    setCurrentTime(target)
+    audio.currentTime = Math.min(Math.max(0, seconds), limit)
   }
 
   const offsetValue = Number(offsetInput)
@@ -328,7 +312,6 @@ function useSoundtrack(onProblem) {
     loop,
     setLoop,
     isPlaying,
-    currentTime,
     duration,
     audioRef,
     load,

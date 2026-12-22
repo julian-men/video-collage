@@ -1,7 +1,8 @@
 import { MAX_OFFSET_MS } from '../hooks/useSoundtrack.js'
 import { SOUNDTRACK_ACCEPT } from '../utils/audioFiles.js'
 import { MAX_BPM, MIN_BPM } from '../utils/beatSync.js'
-import { formatTime } from '../utils/formatTime.js'
+import PlaybackPosition from './PlaybackPosition.jsx'
+
 function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onSeek }) {
   const {
     track,
@@ -13,7 +14,6 @@ function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onS
     bpmInput,
     offsetInput,
     isPlaying,
-    currentTime,
     duration,
   } = soundtrack
 
@@ -71,22 +71,12 @@ function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onS
             <span>Loop soundtrack</span>
           </label>
 
-          <label className="soundtrack-controls__seek">
-            <span className="soundtrack-controls__time" aria-hidden="true">
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
-            <input
-              type="range"
-              min="0"
-              max={duration || 0}
-              step="0.01"
-              value={Math.min(currentTime, duration || 0)}
-              disabled={!duration}
-              aria-label="Soundtrack position"
-              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
-              onChange={(event) => onSeek(Number(event.target.value))}
-            />
-          </label>
+          <PlaybackPosition
+            key={track.id}
+            audioRef={soundtrack.audioRef}
+            duration={duration}
+            onSeek={onSeek}
+          />
 
           <div className="soundtrack-controls__analysis" aria-live="polite">
             {analysis.status === 'analyzing' && (

@@ -103,7 +103,7 @@ function useMusicSync(soundtrack, { enabled, totalCount, repeat, repeatStyle }) 
   // Called when sync is switched on: mid-song it shows the current position
   // right away, at the very start it waits for Play.
   function armIfStarted() {
-    if (track && (soundtrack.isPlaying || soundtrack.currentTime > 0)) {
+    if (track && (soundtrack.isPlaying || audioRef.current?.currentTime > 0)) {
       setArmedTrackId(track.id)
     } else {
       setArmedTrackId(null)
