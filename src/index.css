@@ -42,13 +42,15 @@
   --gel-aqua: linear-gradient(180deg, #7fd8ff 0%, #1d8fdb 48%, #075aa6 52%, #1279cc 100%);
   --gel-green: linear-gradient(180deg, #b8f27e 0%, #45ad23 48%, #2a8512 52%, #3fa21f 100%);
   --gel-danger: linear-gradient(180deg, #ffb3a8 0%, #e2504a 48%, #b8302b 52%, #d0433c 100%);
+  --gel-pale: linear-gradient(180deg, #ffffff 0%, #dcf5ff 48%, #a9e0fa 52%, #cff1ff 100%);
   --gel-light: linear-gradient(180deg, #ffffff 0%, #e6f7ff 48%, #c4ebff 52%, #e2f6ff 100%);
 
   /* Shadows and radii */
   --shadow-soft: 0 10px 30px rgba(6, 70, 130, 0.25), 0 2px 6px rgba(6, 70, 130, 0.15);
   --shadow-gel: inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -3px 6px rgba(0, 40, 90, 0.25), 0 3px 8px rgba(0, 70, 140, 0.3);
-  --shadow-inset: inset 0 1px 3px rgba(0, 60, 120, 0.18);
+  --shadow-gel-pale: inset 0 1px 0 var(--white),
+    inset 0 -2px 5px rgba(0, 90, 160, 0.14), 0 2px 6px rgba(0, 70, 140, 0.22);
   --focus-ring: 0 0 0 3px var(--white), 0 0 0 6px var(--aqua);
   --radius-panel: 24px;
   --radius-card: 16px;

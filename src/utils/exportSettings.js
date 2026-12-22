@@ -23,10 +23,10 @@ export const DEFAULT_EXPORT_QUALITY = 'high'
 
 // `aspect` null keeps the workspace's own shape.
 export const EXPORT_FRAMES = {
-  workspace: { label: 'Match workspace', aspect: null },
-  landscape: { label: 'Landscape 16:9', aspect: 16 / 9 },
-  portrait: { label: 'Portrait 9:16', aspect: 9 / 16 },
-  square: { label: 'Square 1:1', aspect: 1 },
+  workspace: { label: 'Match workspace', shortLabel: 'Workspace', aspect: null },
+  landscape: { label: 'Landscape 16:9', shortLabel: '16:9', aspect: 16 / 9 },
+  portrait: { label: 'Portrait 9:16', shortLabel: '9:16', aspect: 9 / 16 },
+  square: { label: 'Square 1:1', shortLabel: '1:1', aspect: 1 },
 }
 export const DEFAULT_EXPORT_FRAME = 'workspace'
 

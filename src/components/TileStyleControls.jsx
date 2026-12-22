@@ -12,7 +12,7 @@ function TileStyleControls({ item, onChange, onReset }) {
   return (
     <fieldset className="reveal-controls tile-style">
       <legend className="soundtrack-controls__name" title={item.name}>
-        Style: {item.name}
+        {item.name}
       </legend>
       <label className="soundtrack-controls__seek">
         <span>

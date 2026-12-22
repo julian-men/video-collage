@@ -35,6 +35,13 @@ import { itemsShownBefore, revealedItems } from './utils/revealTimeline.js'
 import './App.css'
 
 const MAX_NOTICES = 4
+const INITIAL_SECTIONS = {
+  media: true,
+  tile: false,
+  soundtrack: false,
+  reveal: false,
+  export: false,
+}
 
 function createNotice(fields) {
   return { id: crypto.randomUUID(), ...fields }
@@ -77,6 +84,8 @@ function App() {
   })
   const { items } = media
   const [selectedId, setSelectedId] = useState(null)
+  // Kept here so presentation mode, which hides the panel, doesn't reset it.
+  const [openSections, setOpenSections] = useState(INITIAL_SECTIONS)
   const [background, setBackground] = useState(null)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [isAboutOpen, setIsAboutOpen] = useState(false)
@@ -327,6 +336,18 @@ function App() {
     if (collageFiles.length > 0) handleAddMedia(collageFiles)
   }
 
+  function toggleSection(id) {
+    setOpenSections((current) => ({ ...current, [id]: !current[id] }))
+  }
+
+  // Choosing a different tile opens its section; pressing the same tile again
+  // leaves the section as the user set it.
+  function handleSelectItem(id) {
+    if (id === selectedId) return
+    setSelectedId(id)
+    if (id !== null) setOpenSections((current) => ({ ...current, tile: true }))
+  }
+
   function handleItemLoadError(id, message) {
     const item = items.find((candidate) => candidate.id === id)
     if (!item || item.loadError) return
@@ -515,11 +536,11 @@ function App() {
       <Workspace
         items={visibleItems}
         selectedId={selectedId}
-        onSelectItem={setSelectedId}
+        onSelectItem={handleSelectItem}
         showPlaceholder={items.length === 0}
         background={background}
         tileActions={{
-          select: setSelectedId,
+          select: handleSelectItem,
           setAspectRatio: media.setAspectRatio,
           beginGesture: media.beginGesture,
           move: media.move,
@@ -541,12 +562,14 @@ function App() {
         </button>
       ) : (
         <ControlPanel
+          openSections={openSections}
+          onToggleSection={toggleSection}
           items={items}
           onReorder={media.reorder}
           selectedItem={selectedItem}
           onStyleChange={media.setStyle}
           onStyleReset={media.resetStyle}
-          hasBackground={background !== null}
+          background={background}
           reveal={reveal}
           sync={sync}
           syncEnabled={syncEnabled}
@@ -564,26 +587,28 @@ function App() {
           onUndo={handleUndo}
           onRedo={handleRedo}
           onEnterPresentation={handleEnterPresentation}
-          exportQuality={exportQuality}
-          onExportQualityChange={setExportQuality}
-          exportFrame={exportFrame}
-          onExportFrameChange={setExportFrame}
-          exportFormat={exportFormat}
-          exportSupport={exportSupport}
-          exportMode={exportMode}
-          exportBlockedByRepeat={exportBlockedByRepeat}
-          onExportFormatChange={handleExportFormatChange}
-          exportLength={effectiveExportLength}
-          onExportLengthChange={handleExportLengthChange}
-          fullLengthAvailable={fullLengthAvailable}
-          soundtrackDuration={soundtrack.duration}
-          fullExportCoverage={fullExportCoverage}
-          isExporting={collageExport.isExporting}
-          exportProgress={collageExport.progress}
-          exportCancelled={collageExport.wasCancelled}
-          exportError={collageExport.error}
-          onExport={handleExport}
-          onCancelExport={collageExport.cancel}
+          exporting={{
+            exportQuality,
+            onExportQualityChange: setExportQuality,
+            exportFrame,
+            onExportFrameChange: setExportFrame,
+            exportFormat,
+            exportSupport,
+            exportMode,
+            exportBlockedByRepeat,
+            onExportFormatChange: handleExportFormatChange,
+            exportLength: effectiveExportLength,
+            onExportLengthChange: handleExportLengthChange,
+            fullLengthAvailable,
+            soundtrackDuration: soundtrack.duration,
+            fullExportCoverage,
+            isExporting: collageExport.isExporting,
+            exportProgress: collageExport.progress,
+            exportCancelled: collageExport.wasCancelled,
+            exportError: collageExport.error,
+            onExport: handleExport,
+            onCancelExport: collageExport.cancel,
+          }}
           onClearAll={handleClearAll}
         />
       )}

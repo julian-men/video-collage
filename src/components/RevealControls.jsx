@@ -15,7 +15,7 @@ function RevealControls({ reveal, sync, syncEnabled, visibleCount, onToggleSync 
   }
 
   return (
-    <fieldset className="reveal-controls">
+    <fieldset aria-label="Reveal" className="reveal-controls">
       <label className="reveal-controls__toggle">
         <input
           type="checkbox"

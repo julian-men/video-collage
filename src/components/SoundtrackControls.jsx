@@ -2,6 +2,7 @@ import { MAX_OFFSET_MS } from '../hooks/useSoundtrack.js'
 import { SOUNDTRACK_ACCEPT } from '../utils/audioFiles.js'
 import { MAX_BPM, MIN_BPM } from '../utils/beatSync.js'
 import PlaybackPosition from './PlaybackPosition.jsx'
+import UploadButton from './UploadButton.jsx'
 
 function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onSeek }) {
   const {
@@ -17,21 +18,20 @@ function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onS
     duration,
   } = soundtrack
 
-  function handleFileChange(event) {
-    onLoad(event.target.files[0])
-    event.target.value = ''
-  }
-
   const bpmInvalid = bpmInput !== '' && bpm === null
   const bpmHintId = 'soundtrack-bpm-hint'
   const offsetHintId = 'soundtrack-offset-hint'
 
   return (
-    <fieldset className="reveal-controls soundtrack-controls">
-      <label className="control-panel__field">
-        <span>Soundtrack</span>
-        <input type="file" accept={SOUNDTRACK_ACCEPT} onChange={handleFileChange} />
-      </label>
+    <fieldset aria-label="Soundtrack" className="reveal-controls soundtrack-controls">
+      <div className="upload-row">
+        <UploadButton accept={SOUNDTRACK_ACCEPT} onFiles={([file]) => onLoad(file)}>
+          {track ? 'Replace soundtrack' : 'Add soundtrack'}
+        </UploadButton>
+        {!track && !pendingName && (
+          <span className="upload-row__status">MP3, WAV, M4A, OGG</span>
+        )}
+      </div>
 
       {pendingName && (
         <p className="reveal-controls__progress" role="status">
