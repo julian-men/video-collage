@@ -2,6 +2,8 @@
   position: relative;
   width: 100vw;
   height: 100vh;
+  /* Keeps the phone drawer above the browser's toolbar. */
+  height: 100dvh;
 }
 
 /* Workspace */
@@ -1264,21 +1266,71 @@ kbd {
 }
 
 @media (max-width: 640px) {
+  /* A bottom drawer; ControlPanel sets --drawer-height. */
   .control-panel {
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 11;
     width: auto;
-    max-height: 55%;
-    padding: 18px 16px 16px;
-    border-radius: 20px;
+    height: var(--drawer-height);
+    max-height: none;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .control-panel--dragging {
+    transition: none;
+  }
+
+  .control-panel__header {
+    position: relative;
+    height: 76px;
+    padding: 28px 20px 10px;
+  }
+
+  /* Covers the whole header, so the title is part of the drag area. */
+  .control-panel__grip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .control-panel__grip::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 52px;
+    height: 8px;
+    transform: translateX(-50%);
+    border: 1px solid #7fb9de;
+    border-radius: var(--radius-pill);
+    background: var(--gel-pale);
+    box-shadow: var(--shadow-gel-pale);
+  }
+
+  .control-panel__grip:focus-visible {
+    outline: 3px solid var(--aqua);
+    outline-offset: -5px;
+  }
+
+  .control-panel__body {
+    overscroll-behavior: contain;
   }
 
   .shortcut-help {
-    top: auto;
+    top: 12px;
     left: 12px;
     right: 12px;
-    bottom: 12px;
     width: auto;
   }
 
@@ -1288,21 +1340,19 @@ kbd {
   }
 
   .notice-stack {
-    top: auto;
-    bottom: 52px;
+    top: 12px;
     max-height: 45%;
   }
 
   .credit-bar {
     right: 50%;
-    bottom: 10px;
+    /* Just above the closed drawer, and behind it once raised. */
+    bottom: 86px;
     transform: translateX(50%);
   }
 
   .workspace__empty {
-    top: auto;
-    bottom: 56px;
-    transform: translateX(-50%);
+    top: 24%;
     width: calc(100% - 32px);
     font-size: 0.95rem;
     border-radius: var(--radius-card);
@@ -1314,7 +1364,9 @@ kbd {
     animation: none;
   }
 
+  .control-panel,
   .control-panel__button,
+  .panel-section__toggle::after,
   .exit-presentation {
     transition: none;
   }

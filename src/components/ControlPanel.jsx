@@ -1,4 +1,8 @@
+import { useRef } from 'react'
 import { APP_NAME } from '../appInfo.js'
+import useDrawerDrag from '../hooks/useDrawerDrag.js'
+import useMediaQuery from '../hooks/useMediaQuery.js'
+import { drawerCssHeight } from '../utils/drawer.js'
 import {
   exportSummary,
   mediaSummary,
@@ -14,7 +18,13 @@ import SoundtrackControls from './SoundtrackControls.jsx'
 import TileStyleControls from './TileStyleControls.jsx'
 import UploadButton from './UploadButton.jsx'
 
+// Matches the phone layout in App.css.
+const PHONE_QUERY = '(max-width: 640px)'
+const DRAWER_LABELS = { closed: 'closed', half: 'half open', expanded: 'fully open' }
+
 function ControlPanel({
+  drawer,
+  onDrawerChange,
   openSections,
   onToggleSection,
   items,
@@ -43,18 +53,40 @@ function ControlPanel({
   exporting,
   onClearAll,
 }) {
+  const panelRef = useRef(null)
+  const isPhone = useMediaQuery(PHONE_QUERY)
+  const { isDragging, gripProps } = useDrawerDrag(panelRef, drawer, onDrawerChange)
   const itemCount = items.length
   const hasSoundtrack = soundtrack.track !== null || soundtrack.pendingName !== null
   const isEmpty = itemCount === 0 && !background && !hasSoundtrack
   const section = (id) => ({ id, isOpen: openSections[id], onToggle: onToggleSection })
 
   return (
-    <aside className="control-panel" aria-label="Collage controls">
+    <aside
+      ref={panelRef}
+      className={`control-panel${isDragging ? ' control-panel--dragging' : ''}`}
+      style={{ '--drawer-height': drawerCssHeight(drawer) }}
+      aria-label="Collage controls"
+    >
       <div className="control-panel__header">
         <h1 className="control-panel__title">{APP_NAME}</h1>
+        {isPhone && (
+          <button
+            type="button"
+            className="control-panel__grip"
+            aria-label={`Controls drawer, ${DRAWER_LABELS[drawer]}`}
+            aria-expanded={drawer !== 'closed'}
+            aria-controls="control-panel-body"
+            {...gripProps}
+          />
+        )}
       </div>
 
-      <div className="control-panel__body">
+      <div
+        id="control-panel-body"
+        className="control-panel__body"
+        inert={isPhone && drawer === 'closed' && !isDragging}
+      >
         <div className="control-panel__row">
           <button
             type="button"

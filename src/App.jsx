@@ -86,6 +86,9 @@ function App() {
   const [selectedId, setSelectedId] = useState(null)
   // Kept here so presentation mode, which hides the panel, doesn't reset it.
   const [openSections, setOpenSections] = useState(INITIAL_SECTIONS)
+  // The phone drawer's state once the user has moved it. Until then it is open
+  // while there is nothing to arrange and closed once there is.
+  const [drawerChoice, setDrawerChoice] = useState(null)
   const [background, setBackground] = useState(null)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [isAboutOpen, setIsAboutOpen] = useState(false)
@@ -562,6 +565,8 @@ function App() {
         </button>
       ) : (
         <ControlPanel
+          drawer={drawerChoice ?? (items.length === 0 ? 'half' : 'closed')}
+          onDrawerChange={setDrawerChoice}
           openSections={openSections}
           onToggleSection={toggleSection}
           items={items}
