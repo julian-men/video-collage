@@ -15,10 +15,11 @@ import {
   recordingError,
   unsupportedMessage,
 } from './exportSettings.js'
-import { drawCoverImage, drawDefaultScene, drawTile } from './exportDrawing.js'
+import { drawExportFrame, drawTile } from './exportDrawing.js'
 import {
   abortable,
   cancelledError,
+  downloadBlob,
   liveTiles,
   loadImage,
   loadRevealTiles,
@@ -81,18 +82,6 @@ async function decodeSoundtrack(audioContext, url) {
   } catch {
     throw new ExportError('The soundtrack could not be decoded for export.')
   }
-}
-
-function downloadBlob(blob, fileName) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  // Revoking synchronously can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /**
@@ -180,6 +169,7 @@ export async function exportCollageVideo({
     const backgroundImage = background
       ? await abortable(loadImage(background.url), signal)
       : null
+    if (backgroundImage) revealMedia.push(backgroundImage)
     const revealTiles = reveal
       ? await loadRevealTiles(reveal.items, workspaceSize, revealMedia, signal)
       : null
@@ -225,26 +215,13 @@ export async function exportCollageVideo({
 
     let startedVideos = 0
     function drawFrame() {
-      // The background fills the whole frame, in workspace-sized units so the
-      // default scene's clouds and bubbles keep their on-screen size.
-      ctx.setTransform(size.scale, 0, 0, size.scale, 0, 0)
-      if (backgroundImage) {
-        drawCoverImage(ctx, backgroundImage, size.width / size.scale, size.height / size.scale)
-      } else {
-        drawDefaultScene(ctx, size.width / size.scale, size.height / size.scale)
-      }
-      ctx.setTransform(size.scale, 0, 0, size.scale, size.offsetX, size.offsetY)
-      // Like the workspace's overflow: hidden, tiles rotated past its edge
-      // are cut off there, even when the frame has room around it.
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(0, 0, workspaceWidth, workspaceHeight)
-      ctx.clip()
-      try {
-        drawTiles()
-      } finally {
-        ctx.restore()
-      }
+      drawExportFrame(ctx, {
+        size,
+        workspaceWidth,
+        workspaceHeight,
+        backgroundImage,
+        drawContent: drawTiles,
+      })
     }
 
     function drawTiles() {
@@ -253,8 +230,7 @@ export async function exportCollageVideo({
         return
       }
       const count = revealCountAt(reveal.timeline, sequenceTime(), reveal.items.length)
-      // A repeating reveal hides everything for one step; hidden videos stop
-      // so they start over when the next cycle reveals them.
+      // Videos hidden on the reverse pass stop so they restart when revealed.
       if (count < startedVideos) {
         for (const tile of revealTiles) {
           if (tile.index >= count && tile.media instanceof HTMLVideoElement) {

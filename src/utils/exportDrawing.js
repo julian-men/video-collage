@@ -232,3 +232,31 @@ export function drawTile(ctx, tile) {
   }
   ctx.restore()
 }
+
+/** Shared frame compositor for still images and every recorded video frame. */
+export function drawExportFrame(
+  ctx,
+  { size, workspaceWidth, workspaceHeight, backgroundImage, drawContent },
+) {
+  ctx.setTransform(size.scale, 0, 0, size.scale, 0, 0)
+  if (backgroundImage) {
+    drawCoverImage(
+      ctx,
+      backgroundImage,
+      size.width / size.scale,
+      size.height / size.scale,
+    )
+  } else {
+    drawDefaultScene(ctx, size.width / size.scale, size.height / size.scale)
+  }
+  ctx.setTransform(size.scale, 0, 0, size.scale, size.offsetX, size.offsetY)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, workspaceWidth, workspaceHeight)
+  ctx.clip()
+  try {
+    drawContent()
+  } finally {
+    ctx.restore()
+  }
+}

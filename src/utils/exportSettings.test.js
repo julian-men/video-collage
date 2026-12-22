@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { EXPORT_FRAMES, exportFrameLayout } from './exportSettings.js'
+import {
+  EXPORT_FORMATS,
+  EXPORT_FRAMES,
+  exportFileName,
+  exportFrameLayout,
+} from './exportSettings.js'
 
 describe('exportFrameLayout', () => {
   it('matches the workspace shape by default', () => {
@@ -30,10 +35,44 @@ describe('exportFrameLayout', () => {
   })
 
   it('always produces even sizes', () => {
-    for (const frame of Object.keys(EXPORT_FRAMES)) {
-      const { width, height } = exportFrameLayout(1333, 777, frame, 'high')
-      expect(width % 2).toBe(0)
-      expect(height % 2).toBe(0)
+    for (const quality of ['standard', 'high']) {
+      for (const frame of Object.keys(EXPORT_FRAMES)) {
+        const { width, height } = exportFrameLayout(1333, 777, frame, quality)
+        expect(width % 2).toBe(0)
+        expect(height % 2).toBe(0)
+      }
     }
+  })
+
+  it('sizes PNG Standard and High exports for every frame shape', () => {
+    const expected = {
+      standard: {
+        workspace: [1280, 720],
+        landscape: [1280, 720],
+        portrait: [720, 1280],
+        square: [720, 720],
+      },
+      high: {
+        workspace: [1920, 1080],
+        landscape: [1920, 1080],
+        portrait: [1080, 1920],
+        square: [1080, 1080],
+      },
+    }
+    for (const quality of Object.keys(expected)) {
+      for (const frame of Object.keys(EXPORT_FRAMES)) {
+        const { width, height } = exportFrameLayout(1600, 900, frame, quality)
+        expect([width, height]).toEqual(expected[quality][frame])
+      }
+    }
+  })
+
+  it('defines the PNG still-image option and filename', () => {
+    expect(EXPORT_FORMATS.png).toMatchObject({
+      label: 'PNG',
+      optionLabel: 'PNG — still image',
+      container: 'image/png',
+    })
+    expect(exportFileName('png')).toBe('multimedia-collage-maker.png')
   })
 })

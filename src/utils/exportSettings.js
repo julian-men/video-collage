@@ -42,6 +42,13 @@ export function estimateExportBytes(quality, seconds, withAudio) {
 
 // Candidate MIME types are tried in order; the first one MediaRecorder accepts wins.
 export const EXPORT_FORMATS = {
+  png: {
+    label: 'PNG',
+    optionLabel: 'PNG — still image',
+    extension: 'png',
+    container: 'image/png',
+    still: true,
+  },
   mp4: {
     label: 'MP4',
     optionLabel: 'MP4 — best for phones',
@@ -83,7 +90,8 @@ const MP4_FALLBACK_HINT = 'Select WebM under Export format and try again.'
 export function pickMimeType(format, withAudio = false) {
   if (typeof MediaRecorder === 'undefined') return null
   if (typeof MediaRecorder.isTypeSupported !== 'function') return null
-  const { mimeTypes, audioMimeTypes } = EXPORT_FORMATS[format]
+  const { mimeTypes, audioMimeTypes } = EXPORT_FORMATS[format] ?? {}
+  if (!mimeTypes || !audioMimeTypes) return null
   return (
     (withAudio ? audioMimeTypes : mimeTypes).find((type) =>
       MediaRecorder.isTypeSupported(type),
@@ -122,7 +130,13 @@ export function getExportFormatSupport() {
   const canCapture = canCaptureCanvas()
   const canAudio = canCapture && canMixAudio()
   const support = {}
-  for (const format of Object.keys(EXPORT_FORMATS)) {
+  for (const [format, option] of Object.entries(EXPORT_FORMATS)) {
+    if (option.still) {
+      support[format] =
+        typeof HTMLCanvasElement !== 'undefined' &&
+        typeof HTMLCanvasElement.prototype.toBlob === 'function'
+      continue
+    }
     support[format] = canCapture && pickMimeType(format) !== null
     support[`${format}Audio`] = canAudio && pickMimeType(format, true) !== null
   }
@@ -131,10 +145,15 @@ export function getExportFormatSupport() {
 
 /** MP4 when the browser can record it, otherwise WebM. */
 export function defaultExportFormat(support) {
-  return support.mp4 ? 'mp4' : 'webm'
+  if (support.mp4) return 'mp4'
+  if (support.webm) return 'webm'
+  return 'png'
 }
 
 export function unsupportedMessage(format, withAudio) {
+  if (format === 'png') {
+    return 'This browser cannot create PNG images from the collage.'
+  }
   if (withAudio && format === 'mp4') {
     return "This browser can't record MP4 with soundtrack audio. Select WebM under Export format to export the synchronized reveal."
   }

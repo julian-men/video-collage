@@ -29,11 +29,26 @@ export function revealStepAt(time, anchor, bpm, beatsPerReveal) {
   return Math.floor((time - anchor) / stepSeconds + EPSILON) + 1
 }
 
-// Without repeat the count stops at `total`. With repeat each cycle is
-// 1 → … → total → 0 (one empty step) → 1 …
+// Without repeat the count stops at `total`. With repeat each cycle travels
+// forward and back, holding both ends for one step:
+// 1 → … → total → total → … → 1 → 1 → …
 export function visibleCountForStep(step, total, repeat) {
   if (step <= 0 || total === 0) return 0
   if (!repeat) return Math.min(step, total)
-  const position = (step - 1) % (total + 1)
-  return position === total ? 0 : position + 1
+  const position = (step - 1) % (total * 2)
+  return position < total ? position + 1 : total * 2 - position
+}
+
+/** Direction at a repeating step, used to preserve it when items change. */
+export function repeatDirectionForStep(step, total) {
+  if (step <= 0 || total <= 1) return 'forward'
+  const position = (step - 1) % (total * 2)
+  return position < total ? 'forward' : 'reverse'
+}
+
+/** A step that shows `count` items while travelling in `direction`. */
+export function stepForVisibleCount(count, total, direction = 'forward') {
+  if (count <= 0 || total <= 0) return 0
+  const shown = Math.min(count, total)
+  return direction === 'reverse' ? total * 2 - shown + 1 : shown
 }

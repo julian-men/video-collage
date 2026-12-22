@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { exportCollageVideo } from '../utils/exportCollageVideo.js'
+import { exportCollagePng } from '../utils/exportCollagePng.js'
 import { ExportError } from '../utils/exportSettings.js'
 
 function useCollageExport() {
@@ -32,7 +33,8 @@ function useCollageExport() {
     setProgress(null)
     setWasCancelled(false)
     try {
-      await exportCollageVideo({
+      const exporter = options.format === 'png' ? exportCollagePng : exportCollageVideo
+      await exporter({
         ...options,
         signal: controller.signal,
         onProgress: (next) => {

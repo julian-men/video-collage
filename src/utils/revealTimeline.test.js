@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { autoBeatsPerReveal, itemsShownBefore, revealCountAt } from './revealTimeline.js'
+import {
+  autoBeatsPerReveal,
+  itemsShownBefore,
+  revealCountAt,
+  revealedItems,
+} from './revealTimeline.js'
 
 describe('autoBeatsPerReveal', () => {
   it('picks the widest spacing that still shows every item', () => {
@@ -38,9 +43,45 @@ describe('revealCountAt', () => {
     expect(revealCountAt(timeline, 60, 3)).toBe(3)
   })
 
-  it('cycles through an empty step when repeating', () => {
+  it('uses the forward/reverse sequence for music sync and full export', () => {
     const timeline = { kind: 'beats', anchor: 0, bpm: 60, beatsPerReveal: 1, repeat: true }
-    expect([0, 1, 2, 3, 4].map((t) => revealCountAt(timeline, t, 3))).toEqual([1, 2, 3, 0, 1])
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => revealCountAt(timeline, t, 3))).toEqual([
+      1, 2, 3, 3, 2, 1, 1, 2, 3,
+    ])
+  })
+
+  it('seeking and soundtrack looping derive directly from the audio time', () => {
+    const timeline = { kind: 'beats', anchor: 0.5, bpm: 120, beatsPerReveal: 1, repeat: true }
+    expect(revealCountAt(timeline, 2.6, 3)).toBe(2)
+    expect(revealCountAt(timeline, 1.5, 3)).toBe(3)
+    // A loop resets currentTime, so the reveal returns to its start too.
+    expect(revealCountAt(timeline, 0, 3)).toBe(0)
+    expect(revealCountAt(timeline, 0.5, 3)).toBe(1)
+  })
+})
+
+describe('revealedItems', () => {
+  const customOrder = [{ id: 'third' }, { id: 'first' }, { id: 'second' }]
+
+  it('returns zero, some, or all items in custom reveal order', () => {
+    expect(revealedItems(customOrder, 0)).toEqual([])
+    expect(revealedItems(customOrder, 2).map((item) => item.id)).toEqual([
+      'third',
+      'first',
+    ])
+    expect(revealedItems(customOrder, 3)).toEqual(customOrder)
+  })
+
+  it('hides the last revealed item first on the reverse pass', () => {
+    expect(revealedItems(customOrder, 3).map((item) => item.id)).toEqual([
+      'third',
+      'first',
+      'second',
+    ])
+    expect(revealedItems(customOrder, 2).map((item) => item.id)).toEqual([
+      'third',
+      'first',
+    ])
   })
 })
 

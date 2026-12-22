@@ -183,7 +183,7 @@ function useMediaItems({ onLoadFailed }) {
       })
       added.forEach(startProbe)
     }
-    return rejected
+    return { rejected, addedCount: added.length }
   }
 
   /** Replaces everything with restored items, each carrying its `blob`. */

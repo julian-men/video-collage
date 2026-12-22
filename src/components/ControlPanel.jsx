@@ -83,16 +83,29 @@ function ControlPanel({
   const isEmpty = itemCount === 0 && !hasBackground && !hasSoundtrack
 
   const quality = EXPORT_QUALITIES[exportQuality]
-  const qualitySummary = `${quality.label}: up to ${quality.maxHeight}p, ${
-    quality.videoBitsPerSecond / 1_000_000
-  } Mbps`
   const format = EXPORT_FORMATS[exportFormat]
+  const isPng = exportFormat === 'png'
+  const qualitySummary = isPng
+    ? `${quality.label}: up to ${quality.maxHeight}p`
+    : `${quality.label}: up to ${quality.maxHeight}p, ${
+        quality.videoBitsPerSecond / 1_000_000
+      } Mbps`
   // A music-synchronized reveal needs a container that can also hold audio.
   const withAudio = exportMode === 'sync'
-  const canUse = (id) => (withAudio ? exportSupport[`${id}Audio`] : exportSupport[id])
+  const canUse = (id) =>
+    id === 'png'
+      ? exportSupport.png
+      : withAudio
+        ? exportSupport[`${id}Audio`]
+        : exportSupport[id]
   const formatUsable = canUse(exportFormat)
   let formatNote
-  if (withAudio && !canUse('mp4') && !canUse('webm')) {
+  if (isPng && !formatUsable) {
+    formatNote = 'This browser cannot create PNG images from the collage.'
+  } else if (isPng) {
+    formatNote =
+      'PNG saves the collage exactly as it is currently visible, using the current video frames.'
+  } else if (withAudio && !canUse('mp4') && !canUse('webm')) {
     formatNote =
       "This browser can't record video with soundtrack audio, so the synchronized reveal can't be exported here."
   } else if (withAudio && exportSupport.mp4 && !exportSupport.mp4Audio) {
@@ -121,15 +134,18 @@ function ControlPanel({
       : 'WebM (VP9 or VP8) plays in most desktop browsers.'
   }
 
-  const isFull = exportLength === 'full'
+  const isFull = !isPng && exportLength === 'full'
   const songLength = formatTime(soundtrackDuration)
-  let exportSummary = '5 seconds · silent'
-  if (exportMode === 'interval') exportSummary = '5-second reveal sequence · silent'
-  else if (isFull) {
+  let exportSummary = isPng
+    ? `Still image · ${visibleCount} of ${itemCount} items currently visible`
+    : '5 seconds · silent'
+  if (!isPng && exportMode === 'interval') {
+    exportSummary = '5-second reveal sequence · silent'
+  } else if (isFull) {
     exportSummary = `${songLength} ${
       reveal.repeat ? 'repeating reveal' : 'reveal sequence'
     } · full soundtrack included`
-  } else if (exportMode === 'sync') {
+  } else if (!isPng && exportMode === 'sync') {
     exportSummary = '5-second reveal sequence · soundtrack included'
   }
 
@@ -166,10 +182,12 @@ function ControlPanel({
   }
 
   const lengthLabel = isFull ? songLength : `${SHORT_EXPORT_SECONDS}-second`
-  let exportHint = `Record a ${lengthLabel} ${format.label} of the ${
-    exportMode === 'collage' ? 'collage' : 'reveal sequence'
-  } (${qualitySummary})`
-  if (itemCount === 0) exportHint = 'Add media to export'
+  let exportHint = isPng
+    ? `Save a ${format.label} still of the currently visible collage (${qualitySummary})`
+    : `Record a ${lengthLabel} ${format.label} of the ${
+        exportMode === 'collage' ? 'collage' : 'reveal sequence'
+      } (${qualitySummary})`
+  if (itemCount === 0 && !isPng) exportHint = 'Add media to export'
   else if (exportBlockedByRepeat) exportHint = repeatMessage
   else if (!formatUsable) exportHint = formatNote
 
@@ -336,7 +354,7 @@ function ControlPanel({
         </p>
       )}
 
-      {fullLengthAvailable && (
+      {!isPng && fullLengthAvailable && (
         <label className="reveal-controls__interval export-quality">
           <span>Export length</span>
           <select
@@ -387,7 +405,7 @@ function ControlPanel({
         </div>
       )}
 
-      {exportBlockedByRepeat && (
+      {!isPng && exportBlockedByRepeat && (
         <p id="export-blocked-note" className="control-panel__status">
           {repeatMessage}
         </p>
@@ -398,7 +416,10 @@ function ControlPanel({
         className="control-panel__button"
         onClick={onExport}
         disabled={
-          isExporting || itemCount === 0 || exportBlockedByRepeat || !formatUsable
+          isExporting ||
+          (!isPng && itemCount === 0) ||
+          exportBlockedByRepeat ||
+          !formatUsable
         }
         title={exportHint}
         aria-busy={isExporting}

@@ -1,4 +1,9 @@
 import { useEffect, useState } from 'react'
+import {
+  repeatDirectionForStep,
+  stepForVisibleCount,
+  visibleCountForStep,
+} from '../utils/beatSync.js'
 
 export const REVEAL_INTERVAL_OPTIONS = [1, 3, 5, 10]
 
@@ -7,13 +12,15 @@ export const REVEAL_INTERVAL_OPTIONS = [1, 3, 5, 10]
 function useRevealMode(totalCount, { suspended = false } = {}) {
   const [enabled, setEnabled] = useState(false)
   const [intervalSeconds, setIntervalSeconds] = useState(3)
-  const [revealedCount, setRevealedCount] = useState(0)
+  const [step, setStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [repeat, setRepeat] = useState(false)
   // Bumped on manual reveals so the running timer restarts its full interval.
   const [timerKey, setTimerKey] = useState(0)
 
-  const visibleCount = enabled ? Math.min(revealedCount, totalCount) : totalCount
+  const visibleCount = enabled
+    ? visibleCountForStep(step, totalCount, repeat)
+    : totalCount
   const isComplete = visibleCount >= totalCount
   const isRunning =
     !suspended &&
@@ -28,10 +35,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   useEffect(() => {
     if (!isRunning) return
     const timer = setInterval(
-      () =>
-        setRevealedCount((count) =>
-          repeatTotal !== null && count >= repeatTotal ? 0 : count + 1,
-        ),
+      () => setStep((current) => current + 1),
       intervalSeconds * 1000,
     )
     return () => clearInterval(timer)
@@ -39,7 +43,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
 
   // The initial reveal-mode state: first video visible, timer paused.
   function restoreInitial() {
-    setRevealedCount(1)
+    setStep(1)
     setIsPlaying(false)
   }
 
@@ -49,7 +53,7 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   }
 
   function start() {
-    if (visibleCount === 0) setRevealedCount(1)
+    if (visibleCount === 0) setStep(1)
     setIsPlaying(true)
   }
 
@@ -65,25 +69,21 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
   function revealNext() {
     if (!enabled || totalCount === 0) return
     if (isComplete && !repeat) return
-    setRevealedCount((count) => {
-      const shown = Math.min(count, totalCount)
-      if (shown < totalCount) return shown + 1
-      return repeat ? 1 : shown
-    })
+    setStep((current) => (repeat ? current + 1 : Math.min(current + 1, totalCount)))
     setTimerKey((key) => key + 1)
   }
 
-  // A finished sequence keeps isPlaying set, so turning repeat on would
-  // otherwise restart it; treat it as stopped instead. Turning repeat off in
-  // the empty gap between cycles ends playback rather than starting a new one.
   function setRepeatEnabled(next) {
-    if (next && isComplete) setIsPlaying(false)
-    if (!next && isRunning && visibleCount === 0) setIsPlaying(false)
+    // Keep the current count when leaving a reverse pass, then reveal forward
+    // from there until everything is visible.
+    if (!next && repeat) {
+      setStep((current) => visibleCountForStep(current, totalCount, true))
+    }
     setRepeat(next)
   }
 
   function reset() {
-    setRevealedCount(0)
+    setStep(0)
     setIsPlaying(false)
   }
 
@@ -94,13 +94,21 @@ function useRevealMode(totalCount, { suspended = false } = {}) {
       restoreInitial()
       return
     }
-    if (enabled && index < visibleCount) setRevealedCount(visibleCount - 1)
+    if (enabled) {
+      setVisibleCount(index < visibleCount ? visibleCount - 1 : visibleCount, totalCount - 1)
+    }
   }
 
   // For changes that add or remove items elsewhere in the list (undo, redo):
   // sets how many items are shown.
-  function setVisibleCount(count) {
-    if (enabled) setRevealedCount(Math.max(0, count))
+  function setVisibleCount(count, nextTotal = totalCount) {
+    if (!enabled) return
+    setStep((current) => {
+      const direction = repeat
+        ? repeatDirectionForStep(current, totalCount)
+        : 'forward'
+      return stepForVisibleCount(Math.max(0, count), nextTotal, direction)
+    })
   }
 
   return {

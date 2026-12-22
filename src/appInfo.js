@@ -2,5 +2,5 @@
 // The browser tab title lives separately in index.html.
 export const APP_NAME = 'Multimedia Collage Maker'
 export const CREDIT_NAME = 'Julian M.'
-// The extension (.mp4 or .webm) is added from the chosen export format.
+// The extension (.png, .mp4, or .webm) is added from the chosen export format.
 export const EXPORT_FILE_BASENAME = 'multimedia-collage-maker'

@@ -31,7 +31,7 @@ import { isSoundtrackFile } from './utils/audioFiles.js'
 import { BEATS_PER_REVEAL_OPTIONS } from './utils/beatSync.js'
 import { toRecord } from './utils/projectRecord.js'
 import { revealCountAfterChange } from './utils/revealAfterChange.js'
-import { itemsShownBefore } from './utils/revealTimeline.js'
+import { itemsShownBefore, revealedItems } from './utils/revealTimeline.js'
 import './App.css'
 
 const MAX_NOTICES = 4
@@ -111,16 +111,18 @@ function App() {
     repeat: reveal.repeat,
   })
   const visibleCount = sync.isActive ? sync.visibleCount : reveal.visibleCount
-  const visibleItems = items.slice(0, visibleCount)
+  const visibleItems = revealedItems(items, visibleCount)
   // Only a tile you can see can be styled.
   const selectedItem = visibleItems.find((item) => item.id === selectedId) ?? null
   const collageExport = useCollageExport()
   // 'collage' records the tiles as shown; the reveal modes replay the sequence.
   let exportMode = 'collage'
   if (reveal.enabled) exportMode = sync.isActive ? 'sync' : 'interval'
+  const isStillExport = exportFormat === 'png'
   // Full soundtrack is only offered for a music-synchronized reveal that has
   // a decoded track and a valid BPM; everything else records five seconds.
   const fullLengthAvailable =
+    !isStillExport &&
     reveal.enabled &&
     sync.isActive &&
     soundtrack.track !== null &&
@@ -129,7 +131,8 @@ function App() {
   const effectiveExportLength = fullLengthAvailable ? exportLength : 'short'
   const isFullExport = effectiveExportLength === 'full'
   // A repeating reveal only has a natural end when the song provides one.
-  const exportBlockedByRepeat = reveal.enabled && reveal.repeat && !isFullExport
+  const exportBlockedByRepeat =
+    !isStillExport && reveal.enabled && reveal.repeat && !isFullExport
   const syncTimeline = sync.isActive
     ? {
         kind: 'beats',
@@ -283,7 +286,10 @@ function App() {
   }
 
   function handleAddMedia(files) {
-    const rejected = media.add(files)
+    const { rejected, addedCount } = media.add(files)
+    if (addedCount > 0 && reveal.enabled && !sync.isActive) {
+      reveal.setVisibleCount(reveal.visibleCount, items.length + addedCount)
+    }
     if (rejected.length === 0) return
     pushNotice({
       kind: 'warning',
@@ -328,6 +334,7 @@ function App() {
     if (!change || !reveal.enabled || sync.isActive) return
     reveal.setVisibleCount(
       revealCountAfterChange(change.before, change.after, reveal.visibleCount),
+      change.after.length,
     )
   }
 
@@ -414,16 +421,16 @@ function App() {
   }
 
   function handleExport() {
-    if (items.length === 0 || exportBlockedByRepeat) return
+    if ((!isStillExport && items.length === 0) || exportBlockedByRepeat) return
     // Snapshot of the current settings; later changes don't affect the export.
     let revealExport = null
-    if (exportMode === 'sync') {
+    if (!isStillExport && exportMode === 'sync') {
       revealExport = {
         items,
         timeline: syncTimeline,
         soundtrackUrl: soundtrack.track.url,
       }
-    } else if (exportMode === 'interval') {
+    } else if (!isStillExport && exportMode === 'interval') {
       revealExport = {
         items,
         timeline: { kind: 'interval', intervalSeconds: reveal.intervalSeconds },

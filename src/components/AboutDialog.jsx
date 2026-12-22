@@ -43,9 +43,9 @@ function AboutDialog({ onClose }) {
           <li>Upload or drop videos and images, plus an optional background image.</li>
           <li>Arrange, resize, rotate, and style items, or randomize the whole layout. Undo any change.</li>
           <li>Reveal items in the order you choose, on a timer or in sync with a soundtrack (MP3, WAV, M4A/AAC, or OGG).</li>
-          <li>Loop the soundtrack and repeat the reveal for as long as the music plays.</li>
+          <li>Repeat reveals forward and backward without hiding every item.</li>
           <li>Present the collage fullscreen with keyboard controls.</li>
-          <li>Export five seconds or the full soundtrack as MP4 or WebM, in your workspace’s shape, 16:9, 9:16, or 1:1.</li>
+          <li>Save a PNG still, or export MP4 or WebM in several frame shapes.</li>
           <li>Your collage is saved in this browser and comes back when you reopen the page.</li>
           <li>Inspired by Baby Keem and M2AF</li>
         </ul>

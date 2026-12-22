@@ -21,4 +21,12 @@ describe('revealCountAfterChange', () => {
   it('shows nothing when nothing was shown', () => {
     expect(revealCountAfterChange(list('12'), list('123'), 0)).toBe(0)
   })
+
+  it('keeps the visible prefix safe while adding and removing in either direction', () => {
+    // The calculation is direction-independent; the shared step mapper keeps
+    // the timer's forward/reverse direction around this returned count.
+    expect(revealCountAfterChange(list('123'), list('1234'), 2)).toBe(2)
+    expect(revealCountAfterChange(list('1234'), list('134'), 3)).toBe(2)
+    expect(revealCountAfterChange(list('134'), list('1234'), 2)).toBe(3)
+  })
 })
