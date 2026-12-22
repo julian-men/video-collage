@@ -2,7 +2,7 @@ export const BEATS_PER_REVEAL_OPTIONS = [1, 2, 4]
 export const MIN_BPM = 30
 export const MAX_BPM = 300
 export const REPEAT_STYLES = {
-  reverse: 'Ping-pong (forward & reverse)',
+  reverse: 'Ping-pong',
   clear: 'Clear & restart',
 }
 

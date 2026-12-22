@@ -6,7 +6,8 @@ A browser-based collage tool for arranging videos and images on a full-screen wo
 
 - **Video and image uploads.** Add several videos and images at once, from the file picker or by dropping files onto the workspace. Videos autoplay muted, loop, and play inline without controls. Images appear as static tiles. A dropped audio file becomes the soundtrack.
 - **Separate background image.** Set an image behind the collage. The background is kept apart from the collage media. Without one, the workspace shows a sky, cloud, and bubble scene drawn in CSS.
-- **Random layout, dragging, and resizing.** New media lands in random positions at random widths (240–480 px). Tiles keep their aspect ratio and always stay upright inside the workspace. **Randomize layout** shuffles every tile. You can drag a tile or resize it from its lower-right corner with a mouse, touch, or pen. Positions and sizes scale when the window is resized or goes fullscreen.
+- **Collapsible control panel.** Media, Selected tile, Soundtrack, Reveal, and Export are separate sections, each with a short summary such as "4 media" or "Music sync · Ping-pong" when closed. On phones the panel is a bottom drawer with closed, half-open, and expanded heights: drag or tap its handle, or focus it and use `↑` / `↓`.
+- **Random layout, dragging, and resizing.** New media lands in random positions at random widths (240–480 px). Tiles keep their aspect ratio and always stay upright inside the workspace. **Randomize layout** shuffles every tile. You can drag a tile or resize it from its lower-right corner with a mouse, touch, or pen. With the corner handle focused, `→` / `↑` enlarge the tile and `←` / `↓` shrink it, by 10 px or by 50 px with Shift. Positions and sizes scale when the window is resized or goes fullscreen.
 - **Tile style.** Click a tile to select it, then set its rotation (−180° to 180°), rounded corners (up to 30% of the shorter side), opacity (10–100%), and shadow from the panel. **Reset style** restores the defaults. Exports draw tiles with the same style.
 - **Undo and redo.** Adding, moving, resizing, removing, randomizing, reordering, and styling tiles can be undone with **Undo** / **Redo** or `Ctrl/⌘ Z` and `Ctrl/⌘ Shift Z` (or `Ctrl Y`). Up to 50 steps are kept. Dragging a slider counts as one step. In Reveal mode, undoing or redoing a removal keeps the same items showing. The shortcuts also work while a slider, checkbox, or menu has focus; in a text field they undo the text instead.
 - **Autosave.** The collage is saved in the browser as you work, including media, background, soundtrack (with your BPM and offset), layout, tile styles, and settings, and is restored when you reopen the page. **Clear all media** asks first, then clears the saved collage too. A file that fails to display stays in the saved collage (the failure may be temporary) until you remove it. If a saved collage can't be restored, it isn't deleted: nothing is saved until you change something, so reloading can try again.
@@ -58,16 +59,16 @@ Tests use [Vitest](https://vitest.dev) and cover the pure logic in `src/utils/`.
 
 ## Usage
 
-1. Use **Videos & images** to choose one or more files, or drop them onto the workspace. They appear in random positions.
-2. Optionally choose a **Background image**.
+1. Under **Media**, use **Add media** to choose one or more files, or drop them onto the workspace. They appear in random positions.
+2. Optionally choose an image with **Set background**.
 3. Drag tiles to arrange them, resize them from the lower-right corner, or press **Randomize layout** to shuffle them. Click a tile to rotate or style it. Use **Undo** if you change your mind.
-4. Turn on **Reveal mode** to show items one by one. Choose an interval, then press **Start**. Turn on **Repeat reveal**, then choose **Forward & reverse** or **Clear & restart**. Change the order under **Reveal order**.
+4. Under **Reveal**, turn on **Reveal mode** to show items one by one. Choose an interval, then press **Start**. Turn on **Repeat reveal**, then choose **Ping-pong** or **Clear & restart**. Change the order under **Reveal order**.
 5. Press **Enter presentation mode** to show the collage fullscreen without the controls.
-6. Pick an **Export format**, **Export quality** (High by default), and **Export shape**. PNG saves the current view. MP4 and WebM record five seconds; with a music-synchronized reveal they can record the full soundtrack. The file downloads as `multimedia-collage-maker.png`, `.mp4`, or `.webm`.
+6. Under **Export**, pick a **Format**, **Quality** (High by default), and **Shape**. PNG saves the current view. MP4 and WebM record five seconds; with a music-synchronized reveal they can record the full soundtrack. The file downloads as `multimedia-collage-maker.png`, `.mp4`, or `.webm`.
 
 ### Revealing on the beat
 
-1. Choose an audio file under **Soundtrack** and wait for "Estimated tempo".
+1. Under **Soundtrack**, press **Add soundtrack**, choose an audio file, and wait for "Estimated tempo".
 2. Check the **BPM**. If reveals feel twice as fast or slow as the music, use ½× or 2×. If detection failed, type the BPM yourself.
 3. Turn on **Reveal mode**, then **Sync reveal to music**, and pick **Reveal every 1, 2, or 4 beats**, or **Auto** to spread every item across the song.
 4. Press **Start** (or **Play** in the soundtrack controls). Item 1 appears on the first beat, and one more appears at every reveal step after that.
@@ -79,7 +80,7 @@ How synchronized reveal behaves:
 - **Pause** pauses the music and the reveals together. **Start** resumes from the same position.
 - **Seeking** with the seek bar immediately shows the items for that point in the song.
 - **Reset** pauses the music, rewinds to the beginning, and hides every item until playback starts again. Replacing the soundtrack does the same.
-- With **Repeat reveal** on, **Forward & reverse** cycles `1 → 2 → … → N → N → … → 2 → 1 → 1 → 2 …`. **Clear & restart** cycles `1 → 2 → … → N → none → 1 …`. With Repeat off, reveals stop once all items are shown while the music plays on.
+- With **Repeat reveal** on, **Ping-pong** cycles `1 → 2 → … → N → N → … → 2 → 1 → 1 → 2 …`. **Clear & restart** cycles `1 → 2 → … → N → none → 1 …`. With Repeat off, reveals stop once all items are shown while the music plays on.
 - When the soundtrack ends, playback and reveals stop, unless **Loop soundtrack** is on. Then the song starts over and the reveal starts over with it: nothing shows before the first beat, then items appear again from item 1.
 - Adding or removing items during playback takes effect immediately; the count shown is always derived from the current music position.
 - Without a soundtrack or a valid BPM, the ordinary timer reveal is used. Interval reveal behaves exactly as before when sync is off.
@@ -88,7 +89,7 @@ How synchronized reveal behaves:
 
 **PNG** captures the collage exactly as currently visible. In Reveal mode, only the currently revealed items are included; if nothing is revealed, the PNG contains just the background or default sky scene. PNG works with Repeat reveal and does not start a recording, soundtrack, audio context, or reveal timeline. It uses current video frames without changing live playback or reveal state.
 
-For **MP4 and WebM**, Reveal mode records the reveal sequence from the beginning. The line under the quality selector says what will be exported:
+For **MP4 and WebM**, Reveal mode records the reveal sequence from the beginning. **Export details** says what will be exported:
 
 | Mode | Export summary |
 | --- | --- |
@@ -101,7 +102,7 @@ For **MP4 and WebM**, Reveal mode records the reveal sequence from the beginning
 - The sequence always starts from the beginning, whatever is showing on screen. Items appear in reveal order, at their saved position, size, style, and stacking order, and each video starts from its first frame when it's revealed.
 - **Timer reveal:** item 1 shows at the start, and one more appears every interval, exactly as in the live reveal. The file is silent and always five seconds long.
 - **Synced reveal:** the soundtrack is recorded from time 0, and reveals follow the same BPM, first beat, beat offset, and **Reveal every** setting as the live reveal. Nothing shows before the first beat. Timing comes from the recorded audio itself, so reveals land on the beats in the file.
-- **Export length** appears once Reveal mode, music sync, a decoded soundtrack, and a valid BPM are all active. **5 seconds** (the default) matches the previous five-second export, including silence after a shorter track. **Full soundtrack** records from audio time 0 to the soundtrack's exact duration, with no extra silence.
+- **Length** appears once Reveal mode, music sync, a decoded soundtrack, and a valid BPM are all active. **5 seconds** (the default) matches the previous five-second export, including silence after a shorter track. **Full soundtrack** records from audio time 0 to the soundtrack's exact duration, with no extra silence.
 - Full-soundtrack export runs **in real time**: a four-minute song takes about four minutes to record. Keep the page open until it finishes. Progress is shown on the Export button (`Exporting MP4… 1:42 / 3:58 (43%)`), and **Cancel export** stops the recording, saves no file, and releases every resource.
 - Before a full-soundtrack export, the panel shows an estimated file size from the selected video bitrate (8 or 16 Mbps) plus soundtrack audio (128 kbps). That is an upper bound; simple scenes usually encode smaller. If the song is longer than five minutes or the estimate is over 250 MB, a warning is shown. Standard quality is recommended for long exports, but the current quality setting is not changed.
 - If the song is too short for every item to appear at least once, a warning says how many items can appear and suggests fewer beats per reveal. The export still runs.
@@ -125,8 +126,8 @@ Shortcuts are ignored while typing in a form field (where Undo works on the text
 
 ## Export limitations
 
-- Export length is **five seconds** by default, recorded at 30 fps. For a music-synchronized reveal, **Export length** can be **Full soundtrack**, which records the whole song in real time and therefore takes as long as the track. A four-minute song at High quality can be several hundred megabytes; the panel shows an estimate before you start. Cancel stops the recording and does not save a file.
-- **Export format** offers three choices:
+- Export length is **five seconds** by default, recorded at 30 fps. For a music-synchronized reveal, **Length** can be **Full soundtrack**, which records the whole song in real time and therefore takes as long as the track. A four-minute song at High quality can be several hundred megabytes; the panel shows an estimate before you start. Cancel stops the recording and does not save a file.
+- **Format** offers three choices:
 
   | Format | Codec (first one the browser supports) | Best for |
   | --- | --- | --- |
@@ -137,14 +138,14 @@ Shortcuts are ignored while typing in a form field (where Undo works on the text
   PNG uses `canvas.toBlob(..., "image/png")` without `MediaRecorder`. MP4 uses the browser's own built-in encoder through `MediaRecorder`. The app adds no encoder or conversion library, so whether video formats are available depends on the browser. The file is always saved with the type the browser actually produced, and WebM data is never renamed to `.mp4`.
 - MP4 browser support varies. Recent Chrome, Edge, and Safari can record MP4. At the time of writing, Firefox records WebM only, and older browsers may offer only one of the two formats. The exact H.264 profile and level are chosen by the browser, so the codec string in the file can differ from the one requested.
 - If MP4 recording fails partway through, the app shows an error suggesting WebM instead of switching formats on its own.
-- **Export quality** is chosen under the format, and the selected setting is shown under the selector:
+- **Quality** is chosen under the format:
 
   | Quality | Maximum size | Video bitrate |
   | --- | --- | --- |
   | **High** (default) | 1920×1080 | 16 Mbps |
   | Standard | 1280×720 | 8 Mbps |
 
-  Bitrate applies only to MP4 and WebM; PNG hides bitrate and duration notes. The maximum size is for a landscape frame; a portrait frame swaps it (1080×1920 on High). **Export shape** picks the frame:
+  Bitrate applies only to MP4 and WebM; PNG hides bitrate and duration notes. The maximum size is for a landscape frame; a portrait frame swaps it (1080×1920 on High). **Shape** picks the frame:
 
   | Shape | High | Standard |
   | --- | --- | --- |

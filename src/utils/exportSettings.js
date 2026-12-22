@@ -85,7 +85,7 @@ export const EXPORT_FORMATS = {
 }
 export class ExportError extends Error {}
 
-const MP4_FALLBACK_HINT = 'Select WebM under Export format and try again.'
+const MP4_FALLBACK_HINT = 'Select WebM under Format and try again.'
 
 export function pickMimeType(format, withAudio = false) {
   if (typeof MediaRecorder === 'undefined') return null
@@ -155,7 +155,7 @@ export function unsupportedMessage(format, withAudio) {
     return 'This browser cannot create PNG images from the collage.'
   }
   if (withAudio && format === 'mp4') {
-    return "This browser can't record MP4 with soundtrack audio. Select WebM under Export format to export the synchronized reveal."
+    return "This browser can't record MP4 with soundtrack audio. Select WebM under Format to export the synchronized reveal."
   }
   if (withAudio) {
     return "This browser can't record WebM with soundtrack audio, so the synchronized reveal can't be exported here."
