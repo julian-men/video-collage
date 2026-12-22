@@ -43,12 +43,12 @@ describe('visibleCountForStep', () => {
     expect(visibleCountForStep(5, 3, false)).toBe(3)
   })
 
-  it('travels forward and reverse while holding both ends', () => {
+  it('travels forward and back, then clears the collage before restarting', () => {
     expect(
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) =>
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((step) =>
         visibleCountForStep(step, 3, true),
       ),
-    ).toEqual([1, 2, 3, 3, 2, 1, 1, 2, 3])
+    ).toEqual([1, 2, 3, 3, 2, 1, 0, 1, 2, 3])
   })
 
   it('can clear the collage for one step before restarting', () => {
@@ -63,14 +63,14 @@ describe('visibleCountForStep', () => {
     expect([0, 1, 2, 20].map((step) => visibleCountForStep(step, 0, true))).toEqual([
       0, 0, 0, 0,
     ])
-    expect([1, 2, 3, 10].map((step) => visibleCountForStep(step, 1, true))).toEqual([
-      1, 1, 1, 1,
+    expect([1, 2, 3, 4].map((step) => visibleCountForStep(step, 1, true))).toEqual([
+      1, 1, 0, 1,
     ])
-    expect([1, 2, 3, 4, 5].map((step) => visibleCountForStep(step, 2, true))).toEqual([
-      1, 2, 2, 1, 1,
+    expect([1, 2, 3, 4, 5, 6].map((step) => visibleCountForStep(step, 2, true))).toEqual([
+      1, 2, 2, 1, 0, 1,
     ])
-    expect([1, 5, 6, 10, 11].map((step) => visibleCountForStep(step, 5, true))).toEqual([
-      1, 5, 5, 1, 1,
+    expect([1, 5, 6, 10, 11, 12].map((step) => visibleCountForStep(step, 5, true))).toEqual([
+      1, 5, 5, 1, 0, 1,
     ])
   })
 

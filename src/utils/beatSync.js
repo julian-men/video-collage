@@ -34,8 +34,8 @@ export function revealStepAt(time, anchor, bpm, beatsPerReveal) {
 }
 
 // Without repeat the count stops at `total`. With repeat each cycle travels
-// forward and back, holding both ends for one step:
-// 1 → … → total → total → … → 1 → 1 → …
+// forward and back, holding the full collage for one extra step, then clears
+// it for one step: 1 → … → total → total → … → 1 → 0 → 1 → …
 export function visibleCountForStep(step, total, repeat, repeatStyle = 'reverse') {
   if (step <= 0 || total === 0) return 0
   if (!repeat) return Math.min(step, total)
@@ -43,14 +43,14 @@ export function visibleCountForStep(step, total, repeat, repeatStyle = 'reverse'
     const position = (step - 1) % (total + 1)
     return position === total ? 0 : position + 1
   }
-  const position = (step - 1) % (total * 2)
+  const position = (step - 1) % (total * 2 + 1)
   return position < total ? position + 1 : total * 2 - position
 }
 
 /** Direction at a repeating step, used to preserve it when items change. */
 export function repeatDirectionForStep(step, total) {
   if (step <= 0 || total <= 1) return 'forward'
-  const position = (step - 1) % (total * 2)
+  const position = (step - 1) % (total * 2 + 1)
   return position < total ? 'forward' : 'reverse'
 }
 

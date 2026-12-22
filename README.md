@@ -80,7 +80,7 @@ How synchronized reveal behaves:
 - **Pause** pauses the music and the reveals together. **Start** resumes from the same position.
 - **Seeking** with the seek bar immediately shows the items for that point in the song.
 - **Reset** pauses the music, rewinds to the beginning, and hides every item until playback starts again. Replacing the soundtrack does the same.
-- With **Repeat reveal** on, **Ping-pong** cycles `1 → 2 → … → N → N → … → 2 → 1 → 1 → 2 …`. **Clear & restart** cycles `1 → 2 → … → N → none → 1 …`. With Repeat off, reveals stop once all items are shown while the music plays on.
+- With **Repeat reveal** on, **Ping-pong** cycles `1 → 2 → … → N → N → … → 2 → 1 → none → 1 → 2 …`. **Clear & restart** cycles `1 → 2 → … → N → none → 1 …`. With Repeat off, reveals stop once all items are shown while the music plays on.
 - When the soundtrack ends, playback and reveals stop, unless **Loop soundtrack** is on. Then the song starts over and the reveal starts over with it: nothing shows before the first beat, then items appear again from item 1.
 - Adding or removing items during playback takes effect immediately; the count shown is always derived from the current music position.
 - Without a soundtrack or a valid BPM, the ordinary timer reveal is used. Interval reveal behaves exactly as before when sync is off.

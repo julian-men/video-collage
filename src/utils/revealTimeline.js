@@ -9,7 +9,7 @@ const EPSILON = 1e-6
  *   and the timer adds one item every `intervalSeconds`. Never repeats.
  * - `beats`: matches useMusicSync, where nothing shows before the anchor beat
  *   and one item appears every `beatsPerReveal` beats from it. With `repeat`
- *   the cycle travels forward and backward, holding both ends for one step.
+ *   the cycle follows `repeatStyle`; see visibleCountForStep.
  */
 export function revealCountAt(timeline, time, total) {
   if (total <= 0) return 0
