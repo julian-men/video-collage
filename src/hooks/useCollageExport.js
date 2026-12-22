@@ -3,7 +3,7 @@ import { exportCollageVideo } from '../utils/exportCollageVideo.js'
 import { exportCollagePng } from '../utils/exportCollagePng.js'
 import { ExportError } from '../utils/exportSettings.js'
 
-function useCollageExport() {
+function useCollageExport({ onError }) {
   const [isExporting, setIsExporting] = useState(false)
   const [error, setError] = useState(null)
   // `{ elapsed, duration }` in seconds once recording starts, else null.
@@ -46,11 +46,12 @@ function useCollageExport() {
         setWasCancelled(true)
         return
       }
-      setError(
+      const message =
         caught instanceof ExportError
           ? caught.message
-          : 'Export failed. Please try again.',
-      )
+          : 'Something went wrong. Please try again.'
+      setError(message)
+      onError(message)
     } finally {
       if (controllerRef.current === controller) controllerRef.current = null
       busyRef.current = false

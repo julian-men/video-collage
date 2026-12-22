@@ -127,7 +127,10 @@ function App() {
   const visibleItems = revealedItems(items, visibleCount)
   // Only a tile you can see can be styled.
   const selectedItem = visibleItems.find((item) => item.id === selectedId) ?? null
-  const collageExport = useCollageExport()
+  // A notice, because the Export section or the phone drawer may be closed.
+  const collageExport = useCollageExport({
+    onError: (message) => pushNotice({ kind: 'error', title: 'Export failed', message }),
+  })
   // 'collage' records the tiles as shown; the reveal modes replay the sequence.
   let exportMode = 'collage'
   if (reveal.enabled) exportMode = sync.isActive ? 'sync' : 'interval'
@@ -485,6 +488,16 @@ function App() {
     collageExport.clearError()
   }
 
+  function handleExportQualityChange(quality) {
+    setExportQuality(quality)
+    collageExport.clearError()
+  }
+
+  function handleExportFrameChange(frame) {
+    setExportFrame(frame)
+    collageExport.clearError()
+  }
+
   function handleExportLengthChange(length) {
     setExportLength(length)
     collageExport.clearError()
@@ -594,9 +607,9 @@ function App() {
           onEnterPresentation={handleEnterPresentation}
           exporting={{
             exportQuality,
-            onExportQualityChange: setExportQuality,
+            onExportQualityChange: handleExportQualityChange,
             exportFrame,
-            onExportFrameChange: setExportFrame,
+            onExportFrameChange: handleExportFrameChange,
             exportFormat,
             exportSupport,
             exportMode,

@@ -244,6 +244,9 @@ function ExportControls({
         )}
         {coverageIsWarning && <p className="control-panel__warning">{coverageNote}</p>}
 
+        {!isPng && itemCount === 0 && (
+          <p className="control-panel__status">Add media to export a video.</p>
+        )}
         {!isPng && exportBlockedByRepeat && (
           <p id="export-blocked-note" className="control-panel__warning">
             {repeatMessage}
@@ -291,7 +294,7 @@ function ExportControls({
         )}
 
         {exportError && (
-          <p className="control-panel__error" role="alert">
+          <p className="control-panel__error">
             {exportError}
           </p>
         )}

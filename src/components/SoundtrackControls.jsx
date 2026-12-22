@@ -48,7 +48,9 @@ function SoundtrackControls({ soundtrack, onLoad, onRemove, onPlay, onPause, onS
           <div className="soundtrack-controls__transport">
             <button
               type="button"
-              className="control-panel__button control-panel__button--accent"
+              className={`control-panel__button${
+                isPlaying ? '' : ' control-panel__button--accent'
+              }`}
               onClick={isPlaying ? onPause : onPlay}
             >
               {isPlaying ? 'Pause' : 'Play'}

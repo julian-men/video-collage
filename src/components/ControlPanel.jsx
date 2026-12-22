@@ -55,7 +55,11 @@ function ControlPanel({
 }) {
   const panelRef = useRef(null)
   const isPhone = useMediaQuery(PHONE_QUERY)
-  const { isDragging, gripProps } = useDrawerDrag(panelRef, drawer, onDrawerChange)
+  const { isDragging, gripProps } = useDrawerDrag(panelRef, {
+    enabled: isPhone,
+    state: drawer,
+    onChange: onDrawerChange,
+  })
   const itemCount = items.length
   const hasSoundtrack = soundtrack.track !== null || soundtrack.pendingName !== null
   const isEmpty = itemCount === 0 && !background && !hasSoundtrack

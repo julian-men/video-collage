@@ -13,12 +13,24 @@ const DRAG_THRESHOLD = 6
  * use the up and down arrow keys. While dragging, the panel's height is set
  * directly; letting go hands it back to the stylesheet.
  */
-function useDrawerDrag(panelRef, state, onChange) {
+function useDrawerDrag(panelRef, { enabled, state, onChange }) {
   const dragRef = useRef(null)
   const wasDragged = useRef(false)
   const [isDragging, setIsDragging] = useState(false)
 
-  useEffect(() => () => cancelAnimationFrame(dragRef.current?.frame), [])
+  // Rotating the phone can remove the grip mid-drag, and then no pointer event
+  // ever ends the drag.
+  useEffect(() => {
+    if (!enabled) return
+    const panel = panelRef.current
+    return () => {
+      cancelAnimationFrame(dragRef.current?.frame)
+      dragRef.current = null
+      wasDragged.current = false
+      panel.style.height = ''
+      setIsDragging(false)
+    }
+  }, [enabled, panelRef])
 
   function handlePointerDown(event) {
     if (event.pointerType === 'mouse' && event.button !== 0) return
