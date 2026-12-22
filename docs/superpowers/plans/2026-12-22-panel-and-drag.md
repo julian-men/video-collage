@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Don't take away from the main aesthetic: reuse the existing CSS variables, glass surfaces and gel buttons.
-- Commit to `main`. No Claude co-author, contributor or "generated with" text anywhere.
+- Commit to `main`.
 - Desktop panel 330px. Phone = `max-width: 640px`. Resize steps 10px / 50px with Shift.
 
 ## Review Focus
